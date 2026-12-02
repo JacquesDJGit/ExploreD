@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1280" />
+<title>Carve-Out Scope Overview — [NewCo] from [Parent]</title>
+<style>
+  :root {
+    --ink: #0f1a2b;
+    --ink-soft: #324054;
+    --muted: #6b7a90;
+    --line: #d8dee8;
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --in: #0b6e6e;
+    --in-soft: #e6f3f3;
+    --out: #4a5568;
+    --out-soft: #eef0f4;
+    --tsa: #b7791f;
+    --tsa-soft: #fdf3e0;
+    --open: #7a3e9d;
+    --open-soft: #f1e8f7;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px; line-height: 1.4;
+  }
+
+  .page { max-width: 1280px; margin: 0 auto; padding: 20px 24px 28px; }
+
+  .hdr {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px; padding-bottom: 12px; border-bottom: 2px solid var(--ink);
+  }
+  .hdr h1 { margin: 0; font-size: 22px; letter-spacing: -0.2px; color: var(--ink); }
+  .hdr h1 .sub { color: var(--in); }
+  .hdr .meta { text-align: right; color: var(--ink-soft); font-size: 12px; }
+  .hdr .meta b { color: var(--ink); }
+
+  .kpis {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    margin: 14px 0 16px;
+  }
+  .kpi {
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px;
+  }
+  .kpi .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi .value { font-size: 20px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+  .kpi .hint  { color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+  .sep {
+    display: grid; grid-template-columns: 1fr 90px 1fr; align-items: stretch;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 14px; margin-bottom: 16px;
+  }
+  .sep .side { padding: 6px 8px; }
+  .sep .side h3 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .sep .side.parent h3 { color: var(--out); }
+  .sep .side.newco  h3 { color: var(--in); }
+  .sep .side .name { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .sep .side ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink-soft); }
+  .sep .side ul li { margin: 2px 0; }
+  .sep .side.parent { border-left: 4px solid var(--out); background: var(--out-soft); border-radius: 6px; }
+  .sep .side.newco  { border-left: 4px solid var(--in);  background: var(--in-soft);  border-radius: 6px; }
+  .sep .arrow { position: relative; display: flex; align-items: center; justify-content: center; }
+  .sep .arrow .line { position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: var(--ink); transform: translateY(-50%); }
+  .sep .arrow .head { position: relative; width: 0; height: 0; margin-left: 60px;
+    border-top: 8px solid transparent; border-bottom: 8px solid transparent;
+    border-left: 12px solid var(--ink); }
+  .sep .arrow .label { position: absolute; top: calc(50% - 28px); left: 0; right: 0;
+    text-align: center; font-size: 11px; color: var(--ink);
+    text-transform: uppercase; letter-spacing: 0.6px; }
+  .sep .arrow .label.below { top: auto; bottom: calc(50% - 26px); color: var(--muted);
+    text-transform: none; letter-spacing: 0; }
+
+  .matrix { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .matrix .row { display: grid; grid-template-columns: 180px 1fr 1fr 1fr; border-top: 1px solid var(--line); }
+  .matrix .row:first-child { border-top: 0; }
+  .matrix .row > div { padding: 8px 12px; }
+  .matrix .row .dim { background: #fafbfd; font-weight: 600; color: var(--ink);
+    display: flex; align-items: center; gap: 8px; }
+  .matrix .row .dim .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-soft); flex-shrink: 0; }
+  .matrix .head .dim, .matrix .head > div { background: var(--ink); color: #fff; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.6px; font-size: 11px; }
+  .matrix .head .in   { background: var(--in); }
+  .matrix .head .out  { background: var(--out); }
+  .matrix .head .tsa  { background: var(--tsa); }
+
+  .cell ul { margin: 0; padding-left: 16px; color: var(--ink-soft); }
+  .cell ul li { margin: 1px 0; }
+  .cell.in  { border-left: 3px solid var(--in); }
+  .cell.out { border-left: 3px solid var(--out); }
+  .cell.tsa { border-left: 3px solid var(--tsa); background: #fffdf7; }
+
+  .footer { display: flex; align-items: center; justify-content: space-between;
+    margin-top: 14px; color: var(--muted); font-size: 11px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; }
+  .legend .item { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .legend .swatch.in   { background: var(--in); }
+  .legend .swatch.out  { background: var(--out); }
+  .legend .swatch.tsa  { background: var(--tsa); }
+  .legend .swatch.open { background: var(--open); }
+
+  .stamp { font-style: italic; }
+
+  @page { size: A4 landscape; margin: 10mm; }
+  @media print {
+    body { background: #fff; }
+    .page { max-width: none; padding: 0; }
+    .row { break-inside: avoid; }
+  }
+
+  @media (max-width: 980px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .sep  { grid-template-columns: 1fr; }
+    .sep .arrow { display: none; }
+    .matrix .row { grid-template-columns: 140px 1fr; }
+    .matrix .row .cell { grid-column: 2 / 3; border-top: 1px dashed var(--line); }
+    .matrix .head { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hdr">
+    <div>
+      <h1>Carve-Out Scope Overview — <span class="sub">[NewCo]</span> from [Parent]</h1>
+      <div style="color: var(--muted); margin-top: 4px;">Generic template · fill in placeholders before use</div>
+    </div>
+    <div class="meta">
+      <div><b>Announced:</b> [YYYY-MM-DD]</div>
+      <div><b>Target close:</b> [YYYY-MM-DD]</div>
+      <div><b>Deal type:</b> [Asset sale / Stock sale / Spin-off]</div>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="label">Carve-out revenue</div><div class="value">$[ — ]</div><div class="hint">FY[ — ] reported</div></div>
+    <div class="kpi"><div class="label">Headcount transferring</div><div class="value">[ — ]</div><div class="hint">of [ — ] total at Parent</div></div>
+    <div class="kpi"><div class="label">Legal entities</div><div class="value">[ — ]</div><div class="hint">across [ — ] jurisdictions</div></div>
+    <div class="kpi"><div class="label">Countries in scope</div><div class="value">[ — ]</div><div class="hint">primary HQ: [ — ]</div></div>
+  </section>
+
+  <section class="sep" aria-label="Parent to NewCo separation">
+    <div class="side parent">
+      <h3>Parent · RemainCo</h3>
+      <div class="name">[Parent legal name]</div>
+      <div style="color: var(--muted); font-size: 11px;">Retained business</div>
+      <ul>
+        <li>[Retained business line A]</li>
+        <li>[Retained business line B]</li>
+        <li>[Corporate / HQ functions]</li>
+      </ul>
+    </div>
+    <div class="arrow" aria-hidden="true">
+      <div class="label">Separation perimeter</div>
+      <div class="line"></div>
+      <div class="head"></div>
+      <div class="label below">Day-1 ready · TSA exit by [ — ]</div>
+    </div>
+    <div class="side newco">
+      <h3>NewCo · Carve-Out</h3>
+      <div class="name">[NewCo / target legal name]</div>
+      <div style="color: var(--muted); font-size: 11px;">Transferring business</div>
+      <ul>
+        <li>[Transferred business line X]</li>
+        <li>[Transferred product / brand Y]</li>
+        <li>[Standalone operating model]</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="matrix" aria-label="Scope matrix">
+    <div class="row head">
+      <div class="dim">Dimension</div>
+      <div class="in">In scope — transfers to NewCo</div>
+      <div class="out">Out of scope — stays with Parent</div>
+      <div class="tsa">TSA / Shared — transitional</div>
+    </div>
+
+    <div class="row">
+      <div class="dim"><span class="dot"></span>Legal entities</div>
+      <div class="cell in"><ul><li>[Subsidiary A — 100% transfers]</li><li>[NewCo holding entity to be formed]</li></ul></div>
+      <div class="cell out"><ul><li>[Parent topco + retained subs]</li><li>[Dormant entities]</li></ul></div>
+      <div class="cell tsa"><ul><li>[Shared JV — split per agreement]</li></ul></div>
+    </div>
+
+    <div class="row">
+      <div class="dim"><span class="dot"></span>Business lines / brands</div>
+      <div class="cell in"><ul><li>[Product line X, brand Y]</li><li>[Service vertical Z]</li></ul></div>
+      <div class="cell out"><ul><li>[Core retained product line]</li><li>[Parent master brand]</li></ul></div>
+      <div class="cell tsa"><ul><li>[Co-branded SKUs — sunset in 12 mo]</li></ul></div>
+    </div>
+
+    <div class="row">
+      <div class="dim"><span class="dot"></span>Customers &amp; contracts</div>
+      <div class="cell in"><ul><li>[Dedicated customer book]</li><li>[Channel partners exclusive to NewCo]</li></ul></div>
+      <div class="cell out"><ul><li>[Parent-only enterprise accounts]</li></ul></div>
+      <div class="cell tsa"><ul><li>[Shared accounts — consent / novation]</li><li>[MSAs requiring assignment]</li></ul></div>
+    </div>
+
+    <div class="row">
+      <div class="dim"><span class="dot"></span>Employees &amp; key roles</div>
+      <div class="cell in"><ul><li>[Dedicated BU staff — ~ [ — ] FTEs]</li><li>[Named key leaders / retention list]</li></ul></div>
+      <div class="cell out"><ul><li>[Corporate &amp; shared functions]</li></ul></div>
+      <div class="cell tsa"><ul><li>[Seconded staff during TSA]</li><li>[Open roles to backfill at NewCo]</li></ul></div>
+    </div>
+
+    <div class="row">
+      <div class="dim"><span class="dot"></span>Real estate &amp; facilities</div>
+      <div class="cell in"><ul><li>[Dedicated sites — leases assigned]</li><li>[Plant / lab [ — ]]</li></ul></div>
+      <div class="cell out"><ul><li>[Parent HQ &amp; shared campuses]</li></ul></div>
+      <div class="cell tsa"><ul><li>[Sublease at [ — ] for [ — ] mo]</li></ul></div>
+    </div>
+
+    <div class="row">
+      <div class="dim"><span class="dot"></span>IT systems &amp; data</div>
+      <div class="cell in"><ul><li>[Dedicated apps &amp; data tenants]</li><li>[NewCo cloud landing zone]</li></ul></div>
+      <div class="cell out"><ul><li>[Parent ERP, CRM, HRIS instances]</li></ul></div>
+      <div class="cell tsa"><ul><li>[ERP / email / SSO under TSA]</li><li>[Data clone &amp; cutover plan]</li></ul></div>
+    </div>
+
+    <div class="row">
+      <div class="dim"><span class="dot"></span>Intellectual property</div>
+      <div class="cell in"><ul><li>[Patents / trademarks assigned to NewCo]</li><li>[Source code repos for product X]</li></ul></div>
+      <div class="cell out"><ul><li>[Parent platform IP, foundational patents]</li></ul></div>
+      <div class="cell tsa"><ul><li>[Cross-licenses (perpetual / time-bound)]</li></ul></div>
+    </div>
+
+    <div class="row">
+      <div class="dim"><span class="dot"></span>Supplier contracts</div>
+      <div class="cell in"><ul><li>[Dedicated vendor agreements]</li><li>[BU-specific SaaS subscriptions]</li></ul></div>
+      <div class="cell out"><ul><li>[Enterprise-wide MSAs (Parent retains)]</li></ul></div>
+      <div class="cell tsa"><ul><li>[Pass-through pricing during TSA]</li><li>[New direct contracts to negotiate]</li></ul></div>
+    </div>
+
+    <div class="row">
+      <div class="dim"><span class="dot"></span>Financials</div>
+      <div class="cell in"><ul><li>[Carve-out revenue, COGS, OpEx]</li><li>[Working capital, identified assets]</li></ul></div>
+      <div class="cell out"><ul><li>[Parent debt &amp; corporate liabilities]</li><li>[Non-BU pension / legacy items]</li></ul></div>
+      <div class="cell tsa"><ul><li>[Stranded costs &amp; allocations]</li><li>[Carve-out P&amp;L adjustments]</li></ul></div>
+    </div>
+
+    <div class="row">
+      <div class="dim"><span class="dot"></span>Shared services</div>
+      <div class="cell in"><ul><li>[Standalone functions to stand up]</li></ul></div>
+      <div class="cell out"><ul><li>[Parent GBS / shared service centers]</li></ul></div>
+      <div class="cell tsa"><ul><li>[Finance, HR, IT, Legal, Tax — TSA]</li><li>[Exit ramp: [ — ] months]</li></ul></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="legend">
+      <span class="item"><span class="swatch in"></span>In scope (NewCo)</span>
+      <span class="item"><span class="swatch out"></span>Out of scope (RemainCo)</span>
+      <span class="item"><span class="swatch tsa"></span>TSA / Shared (transitional)</span>
+      <span class="item"><span class="swatch open"></span>Open / TBD</span>
+    </div>
+    <div class="stamp">Template — fill in before use · v1</div>
+  </footer>
+
+</div>
+</body>
+</html>
